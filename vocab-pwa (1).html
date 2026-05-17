@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0d0d1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Англи Үг"/>
+<title>Англи Үг — Монгол тайлбартай</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;900&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0d0d1a; --surface:#13132a; --surface2:#1a1a35;
+  --accent:#7c6bff; --accent2:#ff6b9d; --gold:#ffd166;
+  --green:#06d6a0; --red:#ef233c; --text:#e8e8f5; --muted:#6b6b99;
+  --border:rgba(124,107,255,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;user-select:none}
+#app{display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto}
+nav{display:flex;gap:2px;padding:10px 8px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+nav button{flex:1;min-width:52px;padding:8px 4px;border:none;background:none;color:var(--muted);font-family:'Sora',sans-serif;font-size:10px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page{display:none;flex:1;padding:14px;overflow-y:auto}
+.page.active{display:flex;flex-direction:column;gap:12px}
+.stats-row{display:flex;gap:8px}
+.stat-box{flex:1;background:var(--surface);border-radius:14px;padding:10px;border:1px solid var(--border);text-align:center}
+.stat-box .val{font-family:'Sora',sans-serif;font-size:20px;font-weight:900;color:var(--accent)}
+.stat-box .lbl{font-size:9px;color:var(--muted);margin-top:2px}
+.prog-wrap{background:var(--surface);border-radius:10px;height:7px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s ease}
+.card{background:var(--surface);border-radius:22px;border:1px solid var(--border);padding:24px 20px;cursor:pointer;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;transition:transform 0.15s;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.card:active{transform:scale(0.98)}
+.badge{position:absolute;top:12px;right:12px;border-radius:8px;padding:3px 10px;font-size:10px;font-weight:700;font-family:'Sora',sans-serif}
+.cat-badge{position:absolute;top:12px;left:12px;border-radius:8px;padding:3px 10px;font-size:10px;font-weight:700;background:rgba(255,209,102,0.15);border:1px solid rgba(255,209,102,0.4);color:var(--gold)}
+.word-main{font-family:'Sora',sans-serif;font-size:32px;font-weight:900;letter-spacing:-1px}
+/* Pronunciation */
+.pronun-box{margin-top:8px;background:linear-gradient(135deg,rgba(124,107,255,0.15),rgba(255,107,157,0.1));border:1px solid rgba(124,107,255,0.3);border-radius:12px;padding:7px 14px;display:inline-flex;align-items:center;gap:8px}
+.pronun-mn{font-family:'Sora',sans-serif;font-size:17px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.pronun-label{font-size:9px;color:var(--muted);margin-right:2px}
+/* Tenses */
+.tenses-box{width:100%;margin-top:10px;background:rgba(255,255,255,0.04);border-radius:12px;padding:10px 12px;text-align:left}
+.tenses-title{font-size:10px;font-weight:700;color:var(--accent);margin-bottom:6px;font-family:'Sora',sans-serif;text-transform:uppercase;letter-spacing:0.5px}
+.tense-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:12px}
+.tense-tag{background:rgba(124,107,255,0.15);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;color:var(--accent);min-width:52px;text-align:center}
+.tense-val{color:var(--text);font-weight:600}
+/* Synonyms */
+.syn-box{width:100%;margin-top:8px;background:rgba(255,255,255,0.03);border-radius:12px;padding:8px 12px;text-align:left}
+.syn-title{font-size:10px;font-weight:700;color:var(--accent2);margin-bottom:5px;font-family:'Sora',sans-serif;text-transform:uppercase}
+.syn-chips{display:flex;flex-wrap:wrap;gap:5px}
+.syn-chip{background:rgba(255,107,157,0.1);border:1px solid rgba(255,107,157,0.25);border-radius:8px;padding:3px 10px;font-size:11px;color:var(--accent2)}
+/* Example box */
+.example-box{width:100%;margin-top:8px;background:rgba(255,255,255,0.04);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;color:#b0b0d0;text-align:left}
+.example-box em{font-style:italic;color:var(--text)}
+.example-box .mn-ex{font-size:11px;color:var(--muted);margin-top:4px}
+.hint{font-size:11px;color:var(--muted);margin-top:14px}
+.mn-label{font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px}
+.mn-word{font-family:'Sora',sans-serif;font-size:20px;font-weight:800}
+/* Buttons */
+.btn{border:none;border-radius:14px;padding:13px;font-family:'Sora',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-success{background:linear-gradient(135deg,#059669,var(--green));color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--muted)}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+/* Quiz */
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{padding:14px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center}
+.opt-btn.correct{background:rgba(6,214,160,0.18);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(239,35,60,0.15);border-color:var(--red);color:var(--red)}
+/* Score result */
+.score-result{text-align:center;padding:20px;border-radius:20px;border:1px solid var(--border);background:var(--surface)}
+.score-big{font-family:'Sora',sans-serif;font-size:56px;font-weight:900}
+.score-msg{font-size:18px;font-weight:700;margin-top:8px;font-family:'Sora',sans-serif}
+.score-praise{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6}
+/* Streak */
+.streak-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;font-family:'Sora',sans-serif;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.75}}
+/* Form */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.form-input{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;width:100%}
+.form-input:focus{border-color:var(--accent)}
+select.form-input{cursor:pointer}
+/* Word list */
+.word-item{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:11px 13px;border:1px solid var(--border)}
+.wi-emoji{font-size:22px}
+.wi-info{flex:1;min-width:0}
+.wi-en{font-family:'Sora',sans-serif;font-weight:700;font-size:14px}
+.wi-pronun{font-size:11px;color:var(--gold);margin-top:1px}
+.wi-mn{font-size:11px;color:var(--muted);margin-top:1px}
+.wi-cat{font-size:10px;background:rgba(124,107,255,0.12);color:var(--accent);border-radius:6px;padding:1px 7px;display:inline-block;margin-top:2px}
+.wi-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px}
+/* AI box */
+.ai-box{background:linear-gradient(135deg,rgba(124,107,255,0.1),rgba(255,107,157,0.1));border:1px solid rgba(124,107,255,0.3);border-radius:18px;padding:16px}
+.ai-loading{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px;font-weight:600}
+.spinner{width:18px;height:18px;border:2px solid rgba(124,107,255,0.3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Chips */
+.topic-chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:11px;cursor:pointer;font-weight:600;transition:all 0.2s}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Search */
+.search-wrap{position:relative}
+.search-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+/* Level filter */
+.level-tabs{display:flex;gap:6px}
+.level-tab{flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Sora',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.2s}
+.level-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.section-title{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.empty-state{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+.empty-state div{font-size:40px;margin-bottom:12px}
+#install-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:14px 16px;max-width:480px;margin:0 auto;flex-direction:column;gap:10px;z-index:100}
+#install-banner.show{display:flex}
+/* Notification */
+.notif-box{background:var(--surface);border-radius:16px;padding:14px;border:1px solid var(--border)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.toggle-label{font-size:13px;font-weight:600}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.switch{position:relative;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--surface2);border-radius:24px;transition:0.3s;border:1px solid var(--border)}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:2px;bottom:2px;background:var(--muted);border-radius:50%;transition:0.3s}
+input:checked+.slider{background:var(--accent);border-color:var(--accent)}
+input:checked+.slider:before{transform:translateX(20px);background:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav>
+    <button class="active" onclick="showPage('learn')" id="nav-learn">📖 Сурах</button>
+    <button onclick="showPage('quiz')" id="nav-quiz">🎯 Тест</button>
+    <button onclick="showPage('dict')" id="nav-dict">🔍 Толь</button>
+    <button onclick="showPage('add')" id="nav-add">➕ Нэмэх</button>
+    <button onclick="showPage('list')" id="nav-list">📋 Жагсаалт</button>
+    <button onclick="showPage('settings')" id="nav-settings">⚙️</button>
+  </nav>
+
+  <!-- LEARN PAGE -->
+  <div class="page active" id="page-learn">
+    <div class="stats-row">
+      <div class="stat-box"><div class="val" id="stat-total">0</div><div class="lbl">Нийт үг</div></div>
+      <div class="stat-box"><div class="val" id="stat-learned">0</div><div class="lbl">Судалсан</div></div>
+      <div class="stat-box"><div class="val" id="stat-streak">0</div><div class="lbl">🔥 Streak</div></div>
+      <div class="stat-box"><div class="val" id="stat-level">1</div><div class="lbl">Түвшин</div></div>
+    </div>
+    <div>
+      <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between">
+        <span id="prog-label">0 / 0</span>
+        <span id="prog-xp" style="color:var(--gold)">XP: 0</span>
+      </div>
+    </div>
+    <!-- Level filter -->
+    <div>
+      <div class="section-title" style="margin-bottom:8px">Түвшин сонгох</div>
+      <div class="level-tabs">
+        <div class="level-tab active" onclick="setLearnLevel(0)" id="ltab-0">Бүгд</div>
+        <div class="level-tab" onclick="setLearnLevel(1)" id="ltab-1">🟢 Анхан</div>
+        <div class="level-tab" onclick="setLearnLevel(2)" id="ltab-2">🟡 Дунд</div>
+        <div class="level-tab" onclick="setLearnLevel(3)" id="ltab-3">🔴 Дээд</div>
+      </div>
+    </div>
+    <div class="card" id="learn-card" onclick="flipCard()">
+      <div class="badge" id="learn-badge"></div>
+      <div class="cat-badge" id="learn-cat"></div>
+      <div style="font-size:40px;margin-bottom:8px" id="learn-emoji">📚</div>
+      <div id="learn-front">
+        <div class="word-main" id="learn-word">—</div>
+        <div class="pronun-box" style="margin-top:10px">
+          <span class="pronun-label">🔊</span>
+          <span class="pronun-mn" id="learn-pronun">—</span>
+        </div>
+        <div class="hint">👆 дарж дэлгэрэнгүй харна уу</div>
+      </div>
+      <div id="learn-back" style="display:none;width:100%">
+        <div class="mn-label">Монголоор:</div>
+        <div class="mn-word" id="learn-mn"></div>
+        <div class="pronun-box" style="margin-top:8px">
+          <span class="pronun-label">🔊 Дуудлага:</span>
+          <span class="pronun-mn" id="learn-pronun2"></span>
+        </div>
+        <div class="tenses-box">
+          <div class="tenses-title">⏰ Цаг хэлбэр</div>
+          <div class="tense-row"><span class="tense-tag">Одоо</span><span class="tense-val" id="t-present"></span></div>
+          <div class="tense-row"><span class="tense-tag">Өнгөрсөн</span><span class="tense-val" id="t-past"></span></div>
+          <div class="tense-row"><span class="tense-tag">Ирээдүй</span><span class="tense-val" id="t-future"></span></div>
+        </div>
+        <div class="syn-box">
+          <div class="syn-title">≈ Ойролцоо үгс</div>
+          <div class="syn-chips" id="learn-syns"></div>
+        </div>
+        <div class="example-box">
+          <em id="learn-sentence"></em>
+          <div class="mn-ex" id="learn-sentence-mn"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-success" onclick="markLearned()">✓ Мэдлээ</button>
+      <button class="btn btn-ghost" onclick="nextLearn()">→ Дараах</button>
+    </div>
+  </div>
+
+  <!-- QUIZ PAGE -->
+  <div class="page" id="page-quiz">
+    <div id="streak-wrap"></div>
+    <div id="quiz-main">
+      <div class="card" id="quiz-card" style="cursor:default;min-height:160px">
+        <div style="font-size:40px;margin-bottom:6px" id="quiz-emoji">🎯</div>
+        <div class="mn-label">Монгол утга:</div>
+        <div class="mn-word" id="quiz-mn">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">Англиар юу вэ?</div>
+      </div>
+      <div class="quiz-opts" id="quiz-opts" style="margin-top:12px"></div>
+      <div id="quiz-result" style="display:none;flex-direction:column;gap:10px;margin-top:12px">
+        <div class="example-box">
+          <em id="quiz-sentence"></em>
+          <div class="mn-ex" id="quiz-sentence-mn"></div>
+        </div>
+        <button class="btn btn-primary" onclick="nextQuiz()">Дараах →</button>
+      </div>
+    </div>
+    <div id="quiz-score-screen" style="display:none">
+      <div class="score-result">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Тестийн дүн</div>
+        <div class="score-big" id="sc-pct">0%</div>
+        <div class="score-msg" id="sc-msg"></div>
+        <div class="score-praise" id="sc-praise"></div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted)" id="sc-detail"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="restartQuiz()">🔄 Дахин тест өгөх</button>
+    </div>
+  </div>
+
+  <!-- DICTIONARY PAGE -->
+  <div class="page" id="page-dict">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="form-input" id="dict-search" placeholder="Үг хайх... (англи эсвэл монгол)" oninput="renderDict()" autocomplete="off"/>
+    </div>
+    <div class="level-tabs">
+      <div class="level-tab active" onclick="setDictFilter('all')" id="df-all">Бүгд</div>
+      <div class="level-tab" onclick="setDictFilter('1')" id="df-1">🟢</div>
+      <div class="level-tab" onclick="setDictFilter('2')" id="df-2">🟡</div>
+      <div class="level-tab" onclick="setDictFilter('3')" id="df-3">🔴</div>
+    </div>
+    <div class="topic-chips" id="dict-cat-chips" style="margin-bottom:4px"></div>
+    <div id="dict-list"></div>
+  </div>
+
+  <!-- ADD PAGE -->
+  <div class="page" id="page-add">
+    <div class="ai-box">
+      <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:15px;margin-bottom:4px">🤖 AI-аар үг үүсгэх</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Сэдэв сонгоод шинэ үгс нэмүүл — дуудлага, цаг хэлбэр, ойролцоо үгтэйгээр!</div>
+      <div class="section-title" style="margin-bottom:8px">Сэдэв</div>
+      <div class="topic-chips" id="topic-chips">
+        <div class="chip active" data-topic="өдөр тутмын яриа">💬 Өдөр тутам</div>
+        <div class="chip" data-topic="ажил, карьер, мэргэжил">💼 Ажил</div>
+        <div class="chip" data-topic="аялал, зочид буудал, нисэх онгоц">✈️ Аялал</div>
+        <div class="chip" data-topic="хоол, ресторан, унд">🍜 Хоол</div>
+        <div class="chip" data-topic="эрүүл мэнд, эмнэлэг, биеийн тамир">🏥 Эрүүл мэнд</div>
+        <div class="chip" data-topic="мэдрэмж, сэтгэл хөдлөл">❤️ Мэдрэмж</div>
+        <div class="chip" data-topic="технологи, интернет, компьютер">💻 Технологи</div>
+        <div class="chip" data-topic="тоглоом, спорт, хобби">🎮 Тоглоом</div>
+        <div class="chip" data-topic="IELTS TOEFL шалгалтын үгс">📚 IELTS/TOEFL</div>
+        <div class="chip" data-topic="асуулт, яриа хэлэлцээр">❓ Асуулт</div>
+      </div>
+      <div class="section-title" style="margin:12px 0 8px">Түвшин</div>
+      <div class="level-tabs">
+        <div class="level-tab active" id="ai-lv-1" onclick="setAiLevel(1)">🟢 Анхан</div>
+        <div class="level-tab" id="ai-lv-2" onclick="setAiLevel(2)">🟡 Дунд</div>
+        <div class="level-tab" id="ai-lv-3" onclick="setAiLevel(3)">🔴 Дээд</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="generateWords()">✨ AI-аар үг үүсгэх</button>
+      <div id="ai-status" style="margin-top:10px"></div>
+    </div>
+    <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:15px">✍️ Өөрөө нэмэх</div>
+    <div class="form-group"><div class="form-label">Англи үг</div><input class="form-input" id="inp-word" placeholder="journey" autocomplete="off"/></div>
+    <div class="form-group"><div class="form-label">Монгол дуудлага 🔊</div><input class="form-input" id="inp-pronun" placeholder="жо́рни"/></div>
+    <div class="form-group"><div class="form-label">Монгол утга</div><input class="form-input" id="inp-mn" placeholder="аялал, замналт"/></div>
+    <div class="form-group"><div class="form-label">Ойролцоо үгс (таслалаар)</div><input class="form-input" id="inp-syns" placeholder="trip, travel, voyage"/></div>
+    <div class="form-group"><div class="form-label">Жишээ өгүүлбэр (англи)</div><input class="form-input" id="inp-sentence" placeholder="Life is a journey."/></div>
+    <div class="form-group"><div class="form-label">Монгол орчуулга</div><input class="form-input" id="inp-sentence-mn" placeholder="Амьдрал бол аялал."/></div>
+    <div class="form-group"><div class="form-label">Одоо цаг</div><input class="form-input" id="inp-present" placeholder="I journey every summer."/></div>
+    <div class="form-group"><div class="form-label">Өнгөрсөн цаг</div><input class="form-input" id="inp-past" placeholder="I journeyed last year."/></div>
+    <div class="form-group"><div class="form-label">Ирээдүй цаг</div><input class="form-input" id="inp-future" placeholder="I will journey next year."/></div>
+    <div class="form-group">
+      <div class="form-label">Ангилал</div>
+      <select class="form-input" id="inp-cat">
+        <option value="өдөр тутам">💬 Өдөр тутам</option>
+        <option value="ажил">💼 Ажил</option>
+        <option value="аялал">✈️ Аялал</option>
+        <option value="хоол">🍜 Хоол</option>
+        <option value="эрүүл мэнд">🏥 Эрүүл мэнд</option>
+        <option value="мэдрэмж">❤️ Мэдрэмж</option>
+        <option value="технологи">💻 Технологи</option>
+        <option value="тоглоом">🎮 Тоглоом</option>
+        <option value="IELTS">📚 IELTS/TOEFL</option>
+        <option value="асуулт">❓ Асуулт</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Түвшин</div>
+      <select class="form-input" id="inp-level">
+        <option value="1">🟢 Анхан</option>
+        <option value="2">🟡 Дунд</option>
+        <option value="3">🔴 Дээд</option>
+      </select>
+    </div>
+    <div class="form-group"><div class="form-label">Emoji</div><input class="form-input" id="inp-emoji" placeholder="🌍" maxlength="4"/></div>
+    <button class="btn btn-success" onclick="addWordManual()" style="width:100%">+ Нэмэх</button>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- LIST PAGE -->
+  <div class="page" id="page-list">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px">Бүх үг</span>
+      <span id="list-count" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="form-input" id="list-search" placeholder="Хайх..." oninput="renderList()" autocomplete="off"/>
+    </div>
+    <div id="word-list"></div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px">⚙️ Тохиргоо</div>
+    <div class="notif-box">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;margin-bottom:10px">🔔 Мэдэгдэл</div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Өдөр тутмын сануулга</div><div class="toggle-sub">Тогтмол цагт үг цээжлэхийг сануулна</div></div>
+        <label class="switch"><input type="checkbox" id="notif-toggle" onchange="toggleNotif()"><span class="slider"></span></label>
+      </div>
+      <div id="notif-time-wrap" style="display:none;margin-top:10px">
+        <div class="form-label" style="margin-bottom:6px">Цаг сонгох</div>
+        <input type="time" class="form-input" id="notif-time" value="09:00" onchange="saveNotifTime()"/>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">⚠️ Мэдэгдэл ажиллахын тулд апп нээлттэй эсвэл нүүр дэлгэцэнд суусан байх шаардлагатай</div>
+      </div>
+    </div>
+    <div class="notif-box">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;margin-bottom:10px">📊 Миний статистик</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="stat-box"><div class="val" id="s-total">0</div><div class="lbl">Нийт үг</div></div>
+        <div class="stat-box"><div class="val" id="s-learned">0</div><div class="lbl">Судалсан</div></div>
+        <div class="stat-box"><div class="val" id="s-score">0</div><div class="lbl">Нийт оноо</div></div>
+        <div class="stat-box"><div class="val" id="s-xp">0</div><div class="lbl">XP</div></div>
+      </div>
+    </div>
+    <div class="notif-box">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;margin-bottom:10px">🏆 Түвшин</div>
+      <div id="level-info"></div>
+    </div>
+    <button class="btn" style="background:rgba(239,35,60,0.12);color:var(--red);border:1px solid rgba(239,35,60,0.3);width:100%" onclick="resetAll()">🗑 Бүгдийг устгах</button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<div id="install-banner">
+  <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px">📲 Утсандаа суулгах</div>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btn-install">Суулгах</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('install-banner').classList.remove('show')">Дараа</button>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const SEED = [
+  // ӨДӨР ТУТАМ - Анхан
+  {word:"happy",pronun:"хэ́пи",mn:"баяртай, аз жаргалтай",syns:["joyful","glad","pleased"],sentence:"I am very happy today.",sentenceMn:"Өнөөдөр би маш баяртай байна.",present:"I am happy.",past:"I was happy.",future:"I will be happy.",emoji:"😊",level:1,cat:"өдөр тутам"},
+  {word:"hungry",pronun:"ха́нгри",mn:"өлссөн",syns:["starving","famished"],sentence:"Are you hungry? Let's eat.",sentenceMn:"Чи өлссөн үү? Идье.",present:"I am hungry.",past:"I was hungry.",future:"I will be hungry.",emoji:"🍔",level:1,cat:"өдөр тутам"},
+  {word:"tired",pronun:"та́йэрд",mn:"ядарсан",syns:["exhausted","weary","sleepy"],sentence:"I am so tired after work.",sentenceMn:"Ажлын дараа маш ядарсан байна.",present:"I am tired.",past:"I was tired.",future:"I will be tired.",emoji:"😴",level:1,cat:"өдөр тутам"},
+  {word:"busy",pronun:"би́зи",mn:"завгүй",syns:["occupied","engaged"],sentence:"Sorry, I am busy right now.",sentenceMn:"Уучлаарай, одоо завгүй байна.",present:"I am busy.",past:"I was busy.",future:"I will be busy.",emoji:"📋",level:1,cat:"өдөр тутам"},
+  {word:"ready",pronun:"рэ́ди",mn:"бэлэн",syns:["prepared","set"],sentence:"Are you ready to go?",sentenceMn:"Явахад бэлэн үү?",present:"I am ready.",past:"I was ready.",future:"I will be ready.",emoji:"✅",level:1,cat:"өдөр тутам"},
+  {word:"early",pronun:"э́рли",mn:"эрт",syns:["soon","ahead of time"],sentence:"I wake up early every morning.",sentenceMn:"Би өглөө бүр эрт босдог.",present:"I wake up early.",past:"I woke up early.",future:"I will wake up early.",emoji:"🌅",level:1,cat:"өдөр тутам"},
+  {word:"late",pronun:"лэ́йт",mn:"оройтсон",syns:["delayed","overdue"],sentence:"Sorry I am late!",sentenceMn:"Оройтсондоо уучлаарай!",present:"I am late.",past:"I was late.",future:"I will be late.",emoji:"⏰",level:1,cat:"өдөр тутам"},
+  {word:"cold",pronun:"ко́лд",mn:"хүйтэн",syns:["freezing","chilly","cool"],sentence:"It is very cold outside.",sentenceMn:"Гадаа маш хүйтэн байна.",present:"It is cold.",past:"It was cold.",future:"It will be cold.",emoji:"🥶",level:1,cat:"өдөр тутам"},
+  {word:"hot",pronun:"ха́т",mn:"халуун",syns:["warm","burning","scorching"],sentence:"The weather is so hot today.",sentenceMn:"Өнөөдөр цаг агаар маш халуун байна.",present:"It is hot.",past:"It was hot.",future:"I will be hot.",emoji:"🥵",level:1,cat:"өдөр тутам"},
+  {word:"clean",pronun:"кли́н",mn:"цэвэр",syns:["tidy","neat","spotless"],sentence:"Please keep your room clean.",sentenceMn:"Өрөөгөө цэвэр байлгаарай.",present:"It is clean.",past:"It was clean.",future:"It will be clean.",emoji:"🧹",level:1,cat:"өдөр тутам"},
+  {word:"quiet",pronun:"ква́йэт",mn:"чимээгүй, тайван",syns:["silent","calm","peaceful"],sentence:"Please be quiet in the library.",sentenceMn:"Номын санд чимээгүй байгаарай.",present:"It is quiet.",past:"It was quiet.",future:"It will be quiet.",emoji:"🤫",level:1,cat:"өдөр тутам"},
+  {word:"fast",pronun:"фа́ст",mn:"хурдан",syns:["quick","rapid","swift"],sentence:"He runs very fast.",sentenceMn:"Тэр маш хурдан гүйдэг.",present:"He runs fast.",past:"He ran fast.",future:"He will run fast.",emoji:"⚡",level:1,cat:"өдөр тутам"},
+  {word:"slow",pronun:"сло́у",mn:"удаан",syns:["gradual","leisurely"],sentence:"The traffic is very slow today.",sentenceMn:"Өнөөдөр замын хөдөлгөөн маш удаан байна.",present:"It is slow.",past:"It was slow.",future:"It will be slow.",emoji:"🐢",level:1,cat:"өдөр тутам"},
+  {word:"strong",pronun:"стро́нг",mn:"хүчтэй",syns:["powerful","tough","muscular"],sentence:"She is very strong.",sentenceMn:"Тэр маш хүчтэй.",present:"She is strong.",past:"She was strong.",future:"She will be strong.",emoji:"💪",level:1,cat:"өдөр тутам"},
+  {word:"beautiful",pronun:"бью́тифул",mn:"үзэсгэлэнтэй, гоё",syns:["pretty","gorgeous","lovely"],sentence:"The sunset is beautiful.",sentenceMn:"Нар жаргалт маш үзэсгэлэнтэй.",present:"It is beautiful.",past:"It was beautiful.",future:"It will be beautiful.",emoji:"🌸",level:1,cat:"өдөр тутам"},
+  // МЭДРЭМЖ
+  {word:"excited",pronun:"экса́йтид",mn:"сэтгэл хөдөлсөн, догдолсон",syns:["thrilled","enthusiastic","eager"],sentence:"I am excited about the trip.",sentenceMn:"Аяллын талаар сэтгэл хөдөлж байна.",present:"I am excited.",past:"I was excited.",future:"I will be excited.",emoji:"🤩",level:1,cat:"мэдрэмж"},
+  {word:"sad",pronun:"сэ́д",mn:"гунигтай, уйтгартай",syns:["unhappy","sorrowful","gloomy"],sentence:"She felt sad after the news.",sentenceMn:"Мэдээний дараа тэр гунигтай мэдрэв.",present:"She is sad.",past:"She was sad.",future:"She will be sad.",emoji:"😢",level:1,cat:"мэдрэмж"},
+  {word:"angry",pronun:"э́нгри",mn:"уурласан",syns:["furious","mad","irritated"],sentence:"He got angry at the mistake.",sentenceMn:"Алдааны улмаас тэр уурлав.",present:"He is angry.",past:"He was angry.",future:"He will be angry.",emoji:"😠",level:1,cat:"мэдрэмж"},
+  {word:"afraid",pronun:"эфрэ́йд",mn:"айсан",syns:["scared","frightened","terrified"],sentence:"She is afraid of spiders.",sentenceMn:"Тэр аалзнаас айдаг.",present:"She is afraid.",past:"She was afraid.",future:"She will be afraid.",emoji:"😨",level:1,cat:"мэдрэмж"},
+  {word:"surprised",pronun:"сэрпра́йзд",mn:"гайхсан",syns:["astonished","amazed","shocked"],sentence:"I was surprised by the gift.",sentenceMn:"Бэлгэнд гайхсан.",present:"I am surprised.",past:"I was surprised.",future:"I will be surprised.",emoji:"😲",level:1,cat:"мэдрэмж"},
+  // АЖИЛ
+  {word:"manage",pronun:"мэ́нидж",mn:"чадах, удирдах",syns:["handle","control","oversee"],sentence:"Can you manage the project?",sentenceMn:"Төслийг удирдаж чадах уу?",present:"I manage the team.",past:"I managed the team.",future:"I will manage the team.",emoji:"📊",level:2,cat:"ажил"},
+  {word:"achieve",pronun:"эчи́в",mn:"хүрэх, биелүүлэх",syns:["accomplish","attain","reach"],sentence:"She achieved her goal.",sentenceMn:"Тэр зорилгодоо хүрсэн.",present:"I achieve my goals.",past:"I achieved my goals.",future:"I will achieve my goals.",emoji:"🏆",level:2,cat:"ажил"},
+  {word:"deadline",pronun:"дэ́длайн",mn:"дуусах хугацаа",syns:["due date","cutoff","time limit"],sentence:"The deadline is tomorrow.",sentenceMn:"Дуусах хугацаа маргааш.",present:"The deadline is today.",past:"The deadline was yesterday.",future:"The deadline will be next week.",emoji:"📅",level:2,cat:"ажил"},
+  {word:"meeting",pronun:"ми́тинг",mn:"уулзалт, хурал",syns:["conference","gathering","session"],sentence:"We have a meeting at 10am.",sentenceMn:"10 цагт хурал байна.",present:"We have a meeting.",past:"We had a meeting.",future:"We will have a meeting.",emoji:"🤝",level:1,cat:"ажил"},
+  {word:"salary",pronun:"сэ́ləри",mn:"цалин",syns:["wage","income","pay","earnings"],sentence:"My salary increased this year.",sentenceMn:"Энэ жил цалин маань нэмэгдсэн.",present:"I receive my salary.",past:"I received my salary.",future:"I will receive my salary.",emoji:"💰",level:1,cat:"ажил"},
+  {word:"promote",pronun:"промо́ут",mn:"дэвшүүлэх, сурталчлах",syns:["advance","elevate","raise"],sentence:"She was promoted to manager.",sentenceMn:"Тэр менежер болж дэвшсэн.",present:"They promote me.",past:"They promoted me.",future:"They will promote me.",emoji:"📈",level:2,cat:"ажил"},
+  {word:"colleague",pronun:"ко́лиг",mn:"хамт ажилладаг хүн",syns:["coworker","associate","teammate"],sentence:"My colleague helped me a lot.",sentenceMn:"Хамт ажилладаг маань надад их тусалсан.",present:"My colleague works here.",past:"My colleague worked here.",future:"My colleague will work here.",emoji:"👥",level:2,cat:"ажил"},
+  {word:"resign",pronun:"риза́йн",mn:"огцрох, ажлаасаа гарах",syns:["quit","leave","step down"],sentence:"He resigned from his job.",sentenceMn:"Тэр ажлаасаа гарсан.",present:"I resign.",past:"I resigned.",future:"I will resign.",emoji:"🚪",level:2,cat:"ажил"},
+  // АЯЛАЛ
+  {word:"passport",pronun:"па́спорт",mn:"гадаад паспорт",syns:["travel document","ID"],sentence:"Don't forget your passport.",sentenceMn:"Паспортоо мартаж болохгүй.",present:"I carry my passport.",past:"I carried my passport.",future:"I will carry my passport.",emoji:"📘",level:1,cat:"аялал"},
+  {word:"flight",pronun:"фла́йт",mn:"нислэг",syns:["trip","journey by air"],sentence:"My flight leaves at 7am.",sentenceMn:"Нислэг маань 7 цагт явна.",present:"My flight departs now.",past:"My flight departed yesterday.",future:"My flight will depart tomorrow.",emoji:"✈️",level:1,cat:"аялал"},
+  {word:"hotel",pronun:"хоутэ́л",mn:"зочид буудал",syns:["inn","lodge","accommodation"],sentence:"I booked a hotel near the beach.",sentenceMn:"Далайн эрэг дэргэд зочид буудал захиалсан.",present:"I stay at the hotel.",past:"I stayed at the hotel.",future:"I will stay at the hotel.",emoji:"🏨",level:1,cat:"аялал"},
+  {word:"luggage",pronун:"ла́гидж",mn:"тээш, ачаа",syns:["baggage","suitcase","bag"],sentence:"My luggage was lost at the airport.",sentenceMn:"Нисэх онгоцны буудалд тээш маань гээгдсэн.",present:"I carry my luggage.",past:"I carried my luggage.",future:"I will carry my luggage.",emoji:"🧳",level:1,cat:"аялал"},
+  {word:"visa",pronун:"ви́за",mn:"виз",syns:["permit","entry document"],sentence:"I need a visa to enter the country.",sentenceMn:"Тус улсад орохын тулд виз хэрэгтэй.",present:"I have a visa.",past:"I had a visa.",future:"I will get a visa.",emoji:"🗂",level:1,cat:"аялал"},
+  {word:"destination",pronун:"дестинэ́йшн",mn:"очих газар",syns:["location","place","spot"],sentence:"Paris is my dream destination.",sentenceMn:"Парис бол миний мөрөөдлийн очих газар.",present:"I reach my destination.",past:"I reached my destination.",future:"I will reach my destination.",emoji:"📍",level:2,cat:"аялал"},
+  // ХООЛ
+  {word:"delicious",pronun:"дили́шэс",mn:"амттай, гоё амттай",syns:["tasty","yummy","flavorful"],sentence:"This food is absolutely delicious.",sentenceMn:"Энэ хоол маш амттай байна.",present:"The food is delicious.",past:"The food was delicious.",future:"The food will be delicious.",emoji:"😋",level:1,cat:"хоол"},
+  {word:"hungry",pronun:"ха́нгри",mn:"өлссөн",syns:["starving","famished"],sentence:"I'm so hungry right now.",sentenceMn:"Одоо маш өлдөж байна.",present:"I am hungry.",past:"I was hungry.",future:"I will be hungry.",emoji:"🍽",level:1,cat:"хоол"},
+  {word:"recipe",pronun:"рэ́сэпи",mn:"жор, хоолны жор",syns:["formula","instructions"],sentence:"Can you share your recipe?",sentenceMn:"Жороо хуваалцаж чадах уу?",present:"I follow a recipe.",past:"I followed a recipe.",future:"I will follow a recipe.",emoji:"📖",level:2,cat:"хоол"},
+  {word:"ingredient",pronun:"ингри́диэнт",mn:"орц, материал",syns:["component","element"],sentence:"Add all ingredients and mix well.",sentenceMn:"Бүх орцыг нэмж сайн холино.",present:"I add ingredients.",past:"I added ingredients.",future:"I will add ingredients.",emoji:"🥕",level:2,cat:"хоол"},
+  // ТЕХНОЛОГИ
+  {word:"download",pronun:"да́унлоуд",mn:"татаж авах",syns:["save","install","get"],sentence:"Download the app from the store.",sentenceMn:"Апплейшнийг дэлгүүрээс татаж ав.",present:"I download files.",past:"I downloaded files.",future:"I will download files.",emoji:"⬇️",level:1,cat:"технологи"},
+  {word:"password",pronun:"па́сворд",mn:"нууц үг",syns:["PIN","code","key"],sentence:"Don't share your password with anyone.",sentenceMn:"Нууц үгээ хэнд ч хэлж болохгүй.",present:"I use a password.",past:"I used a password.",future:"I will use a password.",emoji:"🔐",level:1,cat:"технологи"},
+  {word:"update",pronun:"а́пдэйт",mn:"шинэчлэх",syns:["upgrade","refresh","renew"],sentence:"Please update your software.",sentenceMn:"Программ хангамжаа шинэчлэнэ үү.",present:"I update the system.",past:"I updated the system.",future:"I will update the system.",emoji:"🔄",level:1,cat:"технологи"},
+  {word:"connect",pronun:"конэ́кт",mn:"холбох",syns:["link","join","attach"],sentence:"Connect to the WiFi network.",sentenceMn:"WiFi сүлжээнд холбогдоорой.",present:"I connect to WiFi.",past:"I connected to WiFi.",future:"I will connect to WiFi.",emoji:"📡",level:1,cat:"технологи"},
+  {word:"search",pronun:"сэ́рч",mn:"хайх",syns:["look up","find","browse"],sentence:"Search for information online.",sentenceMn:"Онлайнаар мэдээлэл хайх.",present:"I search online.",past:"I searched online.",future:"I will search online.",emoji:"🔍",level:1,cat:"технологи"},
+  // ЭРҮҮЛ МЭНД
+  {word:"fever",pronun:"фи́вэр",mn:"халуурах, гарын халуун",syns:["temperature","high temp"],sentence:"She has a high fever.",sentenceMn:"Тэр их халуурч байна.",present:"She has a fever.",past:"She had a fever.",future:"She will have a fever.",emoji:"🤒",level:1,cat:"эрүүл мэнд"},
+  {word:"medicine",pronun:"мэ́дисин",mn:"эм",syns:["drug","medication","remedy"],sentence:"Take this medicine twice a day.",sentenceMn:"Энэ эмийг өдөрт хоёр удаа уу.",present:"I take medicine.",past:"I took medicine.",future:"I will take medicine.",emoji:"💊",level:1,cat:"эрүүл мэнд"},
+  {word:"exercise",pronun:"э́ксэрсайз",mn:"дасгал хөдөлгөөн",syns:["workout","training","activity"],sentence:"Exercise is good for your health.",sentenceMn:"Дасгал хөдөлгөөн эрүүл мэндэд сайн.",present:"I exercise daily.",past:"I exercised yesterday.",future:"I will exercise tomorrow.",emoji:"🏃",level:1,cat:"эрүүл мэнд"},
+  // ДУНД ТҮВШИН
+  {word:"enough",pronun:"ина́ф",mn:"хангалттай",syns:["sufficient","adequate","plenty"],sentence:"That's enough, thank you.",sentenceMn:"Хангалттай, баярлалаа.",present:"It is enough.",past:"It was enough.",future:"It will be enough.",emoji:"🙏",level:2,cat:"өдөр тутам"},
+  {word:"almost",pronun:"о́лмоуст",mn:"бараг, ойролцоогоор",syns:["nearly","approximately","about"],sentence:"I'm almost done.",sentenceMn:"Бараг дуусч байна.",present:"I am almost there.",past:"I was almost there.",future:"I will almost be there.",emoji:"🏁",level:2,cat:"өдөр тутам"},
+  {word:"however",pronun:"хауэ́вэр",mn:"гэхдээ, харин",syns:["but","yet","nevertheless","still"],sentence:"It is expensive. However, it is worth it.",sentenceMn:"Үнэтэй. Гэхдээ үнэ цэнэтэй.",present:"However, I try.",past:"However, I tried.",future:"However, I will try.",emoji:"💡",level:2,cat:"өдөр тутам"},
+  {word:"suggest",pronun:"сэджэ́ст",mn:"санал болгох",syns:["recommend","propose","advise"],sentence:"I suggest we leave early.",sentenceMn:"Эрт явахыг санал болгож байна.",present:"I suggest this.",past:"I suggested this.",future:"I will suggest this.",emoji:"💬",level:2,cat:"өдөр тутам"},
+  {word:"improve",pronun:"импру́в",mn:"сайжруулах",syns:["enhance","develop","upgrade"],sentence:"I want to improve my English.",sentenceMn:"Англи хэлээ сайжруулмаар байна.",present:"I improve every day.",past:"I improved last year.",future:"I will improve.",emoji:"📈",level:2,cat:"өдөр тутам"},
+  {word:"avoid",pronun:"эво́йд",mn:"зайлсхийх",syns:["prevent","escape","dodge"],sentence:"Try to avoid stress.",sentenceMn:"Стрессээс зайлсхийхийг хичээ.",present:"I avoid sugar.",past:"I avoided sugar.",future:"I will avoid sugar.",emoji:"🚫",level:2,cat:"эрүүл мэнд"},
+  {word:"appreciate",pronun:"эпри́шиэйт",mn:"үнэлэх, талархах",syns:["value","treasure","be grateful"],sentence:"I really appreciate your help.",sentenceMn:"Тусалсанд үнэхээр талархаж байна.",present:"I appreciate it.",past:"I appreciated it.",future:"I will appreciate it.",emoji:"❤️",level:2,cat:"мэдрэмж"},
+  {word:"eventually",pronun:"ивэ́нчуэли",mn:"эцэстээ, удалгүй",syns:["finally","in the end","ultimately"],sentence:"Eventually, things will get better.",sentenceMn:"Эцэстээ бүх зүйл сайн болно.",present:"Eventually I succeed.",past:"Eventually I succeeded.",future:"Eventually I will succeed.",emoji:"🌈",level:3,cat:"өдөр тутам"},
+  {word:"obviously",pronun:"о́бвиэсли",mn:"тодорхойгоор, мэдээж",syns:["clearly","evidently","apparently"],sentence:"Obviously, that's the wrong answer.",sentenceMn:"Мэдээж тэр буруу хариулт.",present:"Obviously, I know.",past:"Obviously, I knew.",future:"Obviously, I will know.",emoji:"🎯",level:3,cat:"өдөр тутам"},
+  {word:"although",pronun:"олзо́у",mn:"хэдийгээр",syns:["even though","despite","whereas"],sentence:"Although it rained, we went out.",sentenceMn:"Хэдийгээр бороо орсон ч гарсан.",present:"Although I am tired, I work.",past:"Although I was tired, I worked.",future:"Although I will be tired, I will work.",emoji:"🌧️",level:2,cat:"өдөр тутам"},
+  {word:"therefore",pronun:"зэ́рфор",mn:"тиймээс",syns:["so","thus","hence","consequently"],sentence:"I was sick, therefore I stayed home.",sentenceMn:"Өвчтэй байсан тул гэртээ байлаа.",present:"I am tired, therefore I rest.",past:"I was sick, therefore I stayed.",future:"I will be busy, therefore I will cancel.",emoji:"🏠",level:2,cat:"өдөр тутам"},
+  // ТОГЛООМ
+  {word:"challenge",pronun:"чэ́линдж",mn:"сорилт, дайлалт",syns:["test","dare","contest"],sentence:"This game is a real challenge.",sentenceMn:"Энэ тоглоом жинхэнэ сорилт.",present:"I accept the challenge.",past:"I accepted the challenge.",future:"I will accept the challenge.",emoji:"⚔️",level:2,cat:"тоглоом"},
+  {word:"victory",pronun:"ви́ктори",mn:"ялалт",syns:["win","triumph","success"],sentence:"Victory is ours!",sentenceMn:"Ялалт бидний!",present:"I celebrate victory.",past:"I celebrated victory.",future:"I will celebrate victory.",emoji:"🏆",level:2,cat:"тоглоом"},
+  {word:"strategy",pronun:"стрэ́тэджи",mn:"стратеги, төлөвлөгөө",syns:["plan","tactic","approach"],sentence:"We need a better strategy.",sentenceMn:"Илүү сайн стратеги хэрэгтэй.",present:"I use a strategy.",past:"I used a strategy.",future:"I will use a strategy.",emoji:"🎯",level:2,cat:"тоглоом"},
+  // АСУУЛТ
+  {word:"what",pronun:"ва́т",mn:"юу, ямар",syns:["which","that"],sentence:"What is your name?",sentenceMn:"Чиний нэр хэн бэ?",present:"What do you want?",past:"What did you do?",future:"What will you do?",emoji:"❓",level:1,cat:"асуулт"},
+  {word:"where",pronun:"уэ́р",mn:"хаана",syns:["location","place"],sentence:"Where are you going?",sentenceMn:"Чи хаашаа явж байна?",present:"Where do you live?",past:"Where did you go?",future:"Where will you go?",emoji:"📍",level:1,cat:"асуулт"},
+  {word:"when",pronun:"уэ́н",mn:"хэзээ",syns:["at what time","which time"],sentence:"When does the train arrive?",sentenceMn:"Галт тэрэг хэзээ ирэх вэ?",present:"When do you wake up?",past:"When did you arrive?",future:"When will you come?",emoji:"⏰",level:1,cat:"асуулт"},
+  {word:"why",pronun:"уа́й",mn:"яагаад",syns:["for what reason","how come"],sentence:"Why are you late?",sentenceMn:"Яагаад оройтсон бэ?",present:"Why do you study?",past:"Why did you leave?",future:"Why will you go?",emoji:"🤔",level:1,cat:"асуулт"},
+  {word:"how",pronun:"ха́у",mn:"яаж, хэрхэн",syns:["in what way","by what means"],sentence:"How do you feel today?",sentenceMn:"Өнөөдөр ямар байна?",present:"How do you do this?",past:"How did you do that?",future:"How will you do it?",emoji:"💭",level:1,cat:"асуулт"},
+  // IELTS
+  {word:"analyze",pronun:"э́нэлайз",mn:"шинжлэх, задлан шинжлэх",syns:["examine","study","investigate"],sentence:"Analyze the data carefully.",sentenceMn:"Мэдээллийг нарийн шинжлэ.",present:"I analyze data.",past:"I analyzed data.",future:"I will analyze data.",emoji:"🔬",level:3,cat:"IELTS"},
+  {word:"significant",pronun:"сигни́фикэнт",mn:"чухал, ач холбогдолтой",syns:["important","major","considerable"],sentence:"This is a significant discovery.",sentenceMn:"Энэ чухал нээлт юм.",present:"It is significant.",past:"It was significant.",future:"It will be significant.",emoji:"⭐",level:3,cat:"IELTS"},
+  {word:"demonstrate",pronun:"дэ́монстрэйт",mn:"харуулах, нотлох",syns:["show","prove","illustrate"],sentence:"Please demonstrate the process.",sentenceMn:"Процессыг харуулж өгнө үү.",present:"I demonstrate.",past:"I demonstrated.",future:"I will demonstrate.",emoji:"📊",level:3,cat:"IELTS"},
+  {word:"conclude",pronun:"конкл́уд",mn:"дүгнэх, төгсгөх",syns:["summarize","end","finish","wrap up"],sentence:"We can conclude that the result is clear.",sentenceMn:"Үр дүн тодорхой гэж дүгнэж болно.",present:"I conclude.",past:"I concluded.",future:"I will conclude.",emoji:"📝",level:3,cat:"IELTS"},
+  {word:"evaluate",pronun:"ивэ́люэйт",mn:"үнэлэх, дүгнэх",syns:["assess","judge","measure"],sentence:"We need to evaluate the results.",sentenceMn:"Үр дүнг үнэлэх хэрэгтэй.",present:"I evaluate results.",past:"I evaluated results.",future:"I will evaluate results.",emoji:"⚖️",level:3,cat:"IELTS"},
+  {word:"furthermore",pronun:"фэ́рзэрмор",mn:"үүнээс гадна, цаашилбал",syns:["moreover","additionally","besides"],sentence:"Furthermore, the study shows positive results.",sentenceMn:"Цаашилбал, судалгаа эерэг үр дүн харуулж байна.",present:"Furthermore, I add this.",past:"Furthermore, I added this.",future:"Furthermore, I will add this.",emoji:"➕",level:3,cat:"IELTS"},
+  {word:"contrast",pronun:"ко́нтраст",mn:"харьцуулах, ялгаатай",syns:["compare","differ","oppose"],sentence:"In contrast, the old method was slower.",sentenceMn:"Харьцуулбал хуучин арга удаан байсан.",present:"I contrast two ideas.",past:"I contrasted two ideas.",future:"I will contrast two ideas.",emoji:"⚡",level:3,cat:"IELTS"},
+  {word:"hypothesis",pronun:"хайпо́зэсис",mn:"таамаглал",syns:["theory","assumption","proposition"],sentence:"The hypothesis was proven correct.",sentenceMn:"Таамаглал зөв болохыг нотолсон.",present:"I test the hypothesis.",past:"I tested the hypothesis.",future:"I will test the hypothesis.",emoji:"🔭",level:3,cat:"IELTS"},
+];
+
+// ========== STATE ==========
+let words = JSON.parse(localStorage.getItem('vocab_words2') || 'null') || [...SEED];
+let learned = new Set(JSON.parse(localStorage.getItem('vocab_learned2') || '[]'));
+let score = parseInt(localStorage.getItem('vocab_score2') || '0');
+let xp = parseInt(localStorage.getItem('vocab_xp') || '0');
+let streak = 0;
+let learnIdx = 0;
+let learnLevel = 0;
+let learnWords = [];
+let quizWords = [];
+let quizIdx = 0;
+let quizCorrect = 0;
+let quizTotal = 0;
+let quizAnswered = false;
+let cardFlipped = false;
+let selectedTopic = 'өдөр тутмын яриа';
+let aiLevel = 1;
+let dictFilter = 'all';
+let dictCat = 'all';
+
+function save() {
+  localStorage.setItem('vocab_words2', JSON.stringify(words));
+  localStorage.setItem('vocab_learned2', JSON.stringify([...learned]));
+  localStorage.setItem('vocab_score2', score);
+  localStorage.setItem('vocab_xp', xp);
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function getUserLevel() {
+  if (xp < 100) return 1;
+  if (xp < 300) return 2;
+  if (xp < 600) return 3;
+  if (xp < 1000) return 4;
+  return 5;
+}
+
+// ========== NAV ==========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'learn') renderLearn();
+  if (name === 'quiz') initQuiz();
+  if (name === 'dict') renderDict();
+  if (name === 'list') renderList();
+  if (name === 'settings') renderSettings();
+}
+
+// ========== LEARN ==========
+function getLearnWords() {
+  return learnLevel === 0 ? words : words.filter(w => w.level === learnLevel);
+}
+
+function setLearnLevel(lv) {
+  learnLevel = lv;
+  learnIdx = 0;
+  [0,1,2,3].forEach(i => document.getElementById('ltab-'+i).classList.toggle('active', i === lv));
+  renderLearn();
+}
+
+function renderLearn() {
+  learnWords = getLearnWords();
+  document.getElementById('stat-total').textContent = words.length;
+  document.getElementById('stat-learned').textContent = learned.size;
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-level').textContent = getUserLevel();
+  const pct = words.length ? (learned.size / words.length * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = learned.size + ' / ' + words.length;
+  document.getElementById('prog-xp').textContent = 'XP: ' + xp;
+
+  if (!learnWords.length) {
+    document.getElementById('learn-word').textContent = '—';
+    document.getElementById('learn-pronun').textContent = '—';
+    return;
+  }
+  learnIdx = learnIdx % learnWords.length;
+  const w = learnWords[learnIdx];
+  const colors = ['#06d6a0','#ffd166','#ef233c'];
+  const labels = ['🟢 Анхан','🟡 Дунд','🔴 Дээд'];
+  const lv = (w.level || 1) - 1;
+  const badge = document.getElementById('learn-badge');
+  badge.textContent = labels[lv];
+  badge.style.background = colors[lv] + '22';
+  badge.style.border = '1px solid ' + colors[lv];
+  badge.style.color = colors[lv];
+  document.getElementById('learn-cat').textContent = w.cat || '';
+  document.getElementById('learn-emoji').textContent = w.emoji || '📖';
+  document.getElementById('learn-word').textContent = w.word;
+  document.getElementById('learn-pronun').textContent = w.pronun || '—';
+  document.getElementById('learn-pronun2').textContent = w.pronun || '—';
+  document.getElementById('learn-mn').textContent = w.mn;
+  document.getElementById('t-present').textContent = w.present || '—';
+  document.getElementById('t-past').textContent = w.past || '—';
+  document.getElementById('t-future').textContent = w.future || '—';
+  const syns = (w.syns || []);
+  document.getElementById('learn-syns').innerHTML = syns.map(s => `<span class="syn-chip">${s}</span>`).join('');
+  document.getElementById('learn-sentence').textContent = w.sentence || '';
+  document.getElementById('learn-sentence-mn').textContent = w.sentenceMn || '';
+  cardFlipped = false;
+  document.getElementById('learn-front').style.display = '';
+  document.getElementById('learn-back').style.display = 'none';
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('learn-front').style.display = cardFlipped ? 'none' : '';
+  document.getElementById('learn-back').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function nextLearn() {
+  learnWords = getLearnWords();
+  learnIdx = (learnIdx + 1) % (learnWords.length || 1);
+  renderLearn();
+}
+
+function markLearned() {
+  if (!learnWords.length) return;
+  learned.add(learnWords[learnIdx].word);
+  score++; streak++; xp += 10;
+  save(); nextLearn();
+}
+
+// ========== QUIZ ==========
+function initQuiz() {
+  quizWords = shuffle(words);
+  quizIdx = 0; quizCorrect = 0; quizTotal = 0;
+  document.getElementById('quiz-main').style.display = '';
+  document.getElementById('quiz-score-screen').style.display = 'none';
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if (!quizWords.length) return;
+  quizAnswered = false;
+  document.getElementById('quiz-result').style.display = 'none';
+  const w = quizWords[quizIdx % quizWords.length];
+  document.getElementById('quiz-emoji').textContent = w.emoji || '🎯';
+  document.getElementById('quiz-mn').textContent = w.mn;
+  document.getElementById('streak-wrap').innerHTML = streak > 1 ? `<div class="streak-badge">🔥 ${streak} дараалсан зөв!</div>` : '';
+
+  const wrong = shuffle(words.filter(x => x.word !== w.word)).slice(0, 3);
+  const opts = shuffle([w, ...wrong]);
+  const container = document.getElementById('quiz-opts');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = opt.word;
+    b.onclick = () => answerQuiz(opt, w, b, container);
+    container.appendChild(b);
+  });
+  document.getElementById('quiz-sentence').textContent = w.sentence || '';
+  document.getElementById('quiz-sentence-mn').textContent = w.sentenceMn || '';
+}
+
+function answerQuiz(opt, correct, btn, container) {
+  if (quizAnswered) return;
+  quizAnswered = true; quizTotal++;
+  container.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.textContent === correct.word) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+  });
+  if (opt.word === correct.word) {
+    quizCorrect++; score++; streak++; xp += 15;
+    learned.add(correct.word);
+  } else { streak = 0; }
+  document.getElementById('quiz-result').style.display = 'flex';
+  document.getElementById('quiz-result').style.flexDirection = 'column';
+  document.getElementById('quiz-result').style.gap = '10px';
+  document.getElementById('streak-wrap').innerHTML = streak > 1 ? `<div class="streak-badge">🔥 ${streak} дараалсан зөв!</div>` : '';
+  save();
+
+  if (quizTotal >= 10) {
+    setTimeout(showQuizScore, 800);
+  }
+}
+
+function nextQuiz() {
+  quizIdx = (quizIdx + 1) % quizWords.length;
+  renderQuiz();
+}
+
+function showQuizScore() {
+  document.getElementById('quiz-main').style.display = 'none';
+  document.getElementById('quiz-score-screen').style.display = '';
+  const pct = Math.round(quizCorrect / quizTotal * 100);
+  document.getElementById('sc-pct').textContent = pct + '%';
+  document.getElementById('sc-detail').textContent = quizCorrect + ' / ' + quizTotal + ' зөв хариулт';
+
+  let msg = '', praise = '', color = '';
+  if (pct >= 90) {
+    msg = '🔥🔥🔥 ГАЙХАЛТАЙ! 🔥🔥🔥';
+    praise = '⚡ АЙМАР БҮҮҮРР АЙМАР! ⚡\nЧи яг л толь бичиг шиг! Чиний тархи суперкомпьютер! Баатар! Аварга! Легенд! 🏆👑🌟';
+    color = '#ffd166';
+  } else if (pct >= 80) {
+    msg = '🌟 Маш сайн!';
+    praise = 'Гайхалтай үр дүн! Чи маш хурдан суралцаж байна. Үргэлжлүүл!';
+    color = '#06d6a0';
+  } else if (pct >= 70) {
+    msg = '👍 Сайн!';
+    praise = 'Сайн байна! Дахин давтаж бүүр ахиулаарай!';
+    color = '#7c6bff';
+  } else if (pct >= 60) {
+    msg = '💪 Хичээ!';
+    praise = 'Тийм ч муу биш. Илүү практик хийвэл сайжирна!';
+    color = '#ff6b9d';
+  } else {
+    msg = '📚 Дахин суу!';
+    praise = 'Санаа зоволтгүй, давтаж сурах хэрэгтэй. Чадна!';
+    color = '#ef233c';
+  }
+  document.getElementById('sc-msg').textContent = msg;
+  document.getElementById('sc-msg').style.color = color;
+  document.getElementById('sc-praise').textContent = praise;
+  document.getElementById('sc-pct').style.color = color;
+  xp += Math.round(pct / 10) * 5;
+  save();
+}
+
+function restartQuiz() {
+  quizWords = shuffle(words);
+  quizIdx = 0; quizCorrect = 0; quizTotal = 0;
+  document.getElementById('quiz-main').style.display = '';
+  document.getElementById('quiz-score-screen').style.display = 'none';
+  renderQuiz();
+}
+
+// ========== DICTIONARY ==========
+function setDictFilter(f) {
+  dictFilter = f;
+  ['all','1','2','3'].forEach(x => document.getElementById('df-'+x).classList.toggle('active', x === f));
+  renderDict();
+}
+
+function renderDictCatChips() {
+  const cats = ['all', ...new Set(words.map(w => w.cat).filter(Boolean))];
+  const wrap = document.getElementById('dict-cat-chips');
+  wrap.innerHTML = cats.map(c => `<div class="chip ${dictCat===c?'active':''}" onclick="setDictCat('${c}')">${c==='all'?'Бүгд':c}</div>`).join('');
+}
+
+function setDictCat(c) {
+  dictCat = c;
+  renderDictCatChips();
+  renderDict();
+}
+
+function renderDict() {
+  renderDictCatChips();
+  const q = (document.getElementById('dict-search')?.value || '').toLowerCase();
+  let filtered = words.filter(w => {
+    const matchQ = !q || w.word.includes(q) || w.mn.toLowerCase().includes(q);
+    const matchLv = dictFilter === 'all' || String(w.level) === dictFilter;
+    const matchCat = dictCat === 'all' || w.cat === dictCat;
+    return matchQ && matchLv && matchCat;
+  });
+  const container = document.getElementById('dict-list');
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty-state"><div>🔍</div>Олдсонгүй</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(w => `
+    <div style="background:var(--surface);border-radius:16px;padding:14px;border:1px solid var(--border);margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:28px">${w.emoji||'📖'}</span>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:900">${w.word}</div>
+          <div style="font-size:13px;color:var(--gold);font-weight:700">🔊 ${w.pronun||'—'}</div>
+          <div style="font-size:12px;color:var(--muted)">${w.mn}</div>
+        </div>
+      </div>
+      ${w.syns?.length ? `<div style="margin-bottom:6px"><span style="font-size:10px;color:var(--accent2);font-weight:700">≈ </span>${(w.syns||[]).map(s=>`<span class="syn-chip">${s}</span>`).join(' ')}</div>` : ''}
+      <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)">
+        <div>🕐 <b style="color:var(--text)">${w.present||'—'}</b></div>
+        <div>⬅️ <b style="color:var(--text)">${w.past||'—'}</b></div>
+        <div>➡️ <b style="color:var(--text)">${w.future||'—'}</b></div>
+      </div>
+      ${w.sentence ? `<div style="margin-top:8px;font-size:12px;color:#b0b0d0;font-style:italic">"${w.sentence}"<br><span style="color:var(--muted)">${w.sentenceMn||''}</span></div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ========== ADD MANUAL ==========
+function addWordManual() {
+  const w = document.getElementById('inp-word').value.trim().toLowerCase();
+  const mn = document.getElementById('inp-mn').value.trim();
+  if (!w || !mn) { alert('Үг болон монгол утгыг бөглөнө үү!'); return; }
+  if (words.find(x => x.word === w)) { alert('Энэ үг аль хэдийн байна!'); return; }
+  words.push({
+    word: w, mn,
+    pronun: document.getElementById('inp-pronun').value.trim(),
+    syns: document.getElementById('inp-syns').value.split(',').map(s=>s.trim()).filter(Boolean),
+    sentence: document.getElementById('inp-sentence').value.trim(),
+    sentenceMn: document.getElementById('inp-sentence-mn').value.trim(),
+    present: document.getElementById('inp-present').value.trim(),
+    past: document.getElementById('inp-past').value.trim(),
+    future: document.getElementById('inp-future').value.trim(),
+    emoji: document.getElementById('inp-emoji').value.trim() || '📝',
+    level: parseInt(document.getElementById('inp-level').value),
+    cat: document.getElementById('inp-cat').value,
+  });
+  save();
+  ['inp-word','inp-pronun','inp-mn','inp-syns','inp-sentence','inp-sentence-mn','inp-present','inp-past','inp-future','inp-emoji'].forEach(id => document.getElementById(id).value = '');
+  alert('✅ Үг нэмэгдлээ: ' + w);
+}
+
+// ========== AI GENERATE ==========
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('#topic-chips .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedTopic = chip.dataset.topic;
+  };
+});
+
+function setAiLevel(lv) {
+  aiLevel = lv;
+  [1,2,3].forEach(i => document.getElementById('ai-lv-'+i).classList.toggle('active', i===lv));
+}
+
+async function generateWords() {
+  const btn = event.target;
+  btn.disabled = true;
+  const status = document.getElementById('ai-status');
+  status.innerHTML = '<div class="ai-loading"><div class="spinner"></div> AI үг үүсгэж байна...</div>';
+  const lvLabel = ['','Анхан (A1-A2)','Дунд (B1-B2)','Дээд (C1-C2)'][aiLevel];
+  const existing = words.map(w => w.word).join(', ');
+  const prompt = `Та англи хэлний мэргэжлийн багш. "${selectedTopic}" сэдвээр ${lvLabel} түвшний 6 хэрэглээний англи үг үүсгэнэ үү.
+Аль хэдийн байгаа үгс (давтахгүй): ${existing}
+
+Зөвхөн JSON массив буцаа, ямар нэг тайлбаргүй, markdown тэмдэгтгүй:
+[{"word":"...","pronun":"...(монголоор дуудлага жишээ нь хэ́пи, ина́ф)","mn":"...(монгол утга)","syns":["...","..."],"sentence":"...(жишээ өгүүлбэр)","sentenceMn":"...(монгол орчуулга)","present":"...(одоо цаг)","past":"...(өнгөрсөн цаг)","future":"...(ирээдүй цаг)","emoji":"...","level":${aiLevel},"cat":"${selectedTopic.split(',')[0]}"}]`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('');
+    const match = text.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('JSON олдсонгүй');
+    const newWords = JSON.parse(match[0]);
+    let added = 0;
+    newWords.forEach(w => {
+      if (w.word && w.mn && !words.find(x => x.word === w.word.toLowerCase())) {
+        words.push({ ...w, word: w.word.toLowerCase() });
+        added++;
+      }
+    });
+    save();
+    status.innerHTML = `<div style="color:var(--green);font-weight:700;font-size:13px">✅ ${added} шинэ үг нэмэгдлээ!</div>`;
+  } catch (e) {
+    status.innerHTML = `<div style="color:var(--red);font-size:12px">⚠️ Алдаа гарлаа. Дахин оролдоно уу.</div>`;
+  }
+  btn.disabled = false;
+}
+
+// ========== LIST ==========
+function renderList() {
+  const q = (document.getElementById('list-search')?.value || '').toLowerCase();
+  const filtered = words.filter(w => !q || w.word.includes(q) || w.mn.toLowerCase().includes(q));
+  document.getElementById('list-count').textContent = words.length + ' үг';
+  const container = document.getElementById('word-list');
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty-state"><div>📭</div>Үг олдсонгүй</div>';
+    return;
+  }
+  container.innerHTML = filtered.map((w, i) => `
+    <div class="word-item">
+      <div class="wi-emoji">${w.emoji||'📖'}</div>
+      <div class="wi-info">
+        <div class="wi-en">${w.word} ${learned.has(w.word)?'✓':''}</div>
+        <div class="wi-pronun">🔊 ${w.pronun||'—'}</div>
+        <div class="wi-mn">${w.mn}</div>
+        <div class="wi-cat">${w.cat||''}</div>
+      </div>
+      <button class="wi-del" onclick="deleteWord(${words.indexOf(w)})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function deleteWord(i) {
+  if (!confirm('Устгах уу?')) return;
+  learned.delete(words[i].word);
+  words.splice(i, 1);
+  save(); renderList();
+}
+
+// ========== SETTINGS ==========
+function renderSettings() {
+  document.getElementById('s-total').textContent = words.length;
+  document.getElementById('s-learned').textContent = learned.size;
+  document.getElementById('s-score').textContent = score;
+  document.getElementById('s-xp').textContent = xp;
+  const lv = getUserLevel();
+  const lvNames = ['','🌱 Анхан','📗 Дунд','📘 Дэвшилтэт','📕 Ахисан','👑 Мастер'];
+  const lvXP = [0,100,300,600,1000];
+  const nextXP = lvXP[lv] || 9999;
+  document.getElementById('level-info').innerHTML = `
+    <div style="text-align:center;padding:10px">
+      <div style="font-size:32px;margin-bottom:6px">${['','🌱','📗','📘','📕','👑'][lv]}</div>
+      <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:900">${lvNames[lv]}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">XP: ${xp} ${lv<5?'/ '+nextXP:''}</div>
+      ${lv<5?`<div class="prog-wrap" style="margin-top:8px"><div class="prog-fill" style="width:${Math.min(100,(xp/(nextXP||1))*100)}%"></div></div>`:''}
+    </div>`;
+
+  const notifOn = localStorage.getItem('notif_on') === '1';
+  document.getElementById('notif-toggle').checked = notifOn;
+  document.getElementById('notif-time-wrap').style.display = notifOn ? '' : 'none';
+  const savedTime = localStorage.getItem('notif_time') || '09:00';
+  document.getElementById('notif-time').value = savedTime;
+}
+
+function toggleNotif() {
+  const on = document.getElementById('notif-toggle').checked;
+  localStorage.setItem('notif_on', on ? '1' : '0');
+  document.getElementById('notif-time-wrap').style.display = on ? '' : 'none';
+  if (on && 'Notification' in window) {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') scheduleNotif();
+    });
+  }
+}
+
+function saveNotifTime() {
+  localStorage.setItem('notif_time', document.getElementById('notif-time').value);
+  scheduleNotif();
+}
+
+function scheduleNotif() {
+  const time = localStorage.getItem('notif_time') || '09:00';
+  const [h, m] = time.split(':').map(Number);
+  const now = new Date();
+  const target = new Date();
+  target.setHours(h, m, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+  const delay = target - now;
+  clearTimeout(window._notifTimer);
+  window._notifTimer = setTimeout(() => {
+    if (Notification.permission === 'granted') {
+      new Notification('📖 Англи үг сурах цаг боллоо!', {
+        body: `Өнөөдөр ${words.length} үгнээс ${learned.size}-г судалсан байна.`,
+        icon: '📚'
+      });
+    }
+    scheduleNotif();
+  }, delay);
+}
+
+function resetAll() {
+  if (!confirm('Бүх өгөгдлийг устгах уу?')) return;
+  words = [...SEED]; learned = new Set(); score = 0; xp = 0; streak = 0;
+  save(); renderSettings(); renderLearn();
+  alert('Бүгд цэвэрлэгдлээ!');
+}
+
+// ========== PWA ==========
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('btn-install').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+};
+
+if ('serviceWorker' in navigator) {
+  const sw = `self.addEventListener('install',e=>e.waitUntil(caches.open('vocab-v2').then(c=>c.addAll(['./','/']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))))`;
+  const blob = new Blob([sw], {type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob));
+}
+
+// Init notification if was on
+if (localStorage.getItem('notif_on') === '1' && 'Notification' in window && Notification.permission === 'granted') {
+  scheduleNotif();
+}
+
+renderLearn();
+</script>
+</body>
+</html>
